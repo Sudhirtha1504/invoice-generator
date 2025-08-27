@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice</title>
+  <style>
+    /* Theme Variables */
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #333;
+      --box-bg: #ffffff;
+      --border-color: #83b8d6;
+      --table-header-bg: #f5f5f5;
+      --btn-bg: #28a745;
+      --btn-hover: #218838;
+    }
+    body.dark {
+      --bg-color: #121212;
+      --text-color: #f8f9fa;
+      --box-bg: #1e1e1e;
+      --border-color: #444;
+      --table-header-bg: #2a2a2a;
+      --btn-bg: #007bff;
+      --btn-hover: #0056b3;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: var(--bg-color);
+      color: var(--text-color);
+      transition: 0.3s;
+    }
+    .invoice-box {
+      max-width: 800px;
+      margin: auto;
+      border: 1px solid var(--border-color);
+      padding: 30px;
+      background: var(--box-bg);
+      transition: 0.3s;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .items {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+    .items th, .items td {
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      text-align: center;
+    }
+    .items th {
+      background: var(--table-header-bg);
+    }
+    .summary {
+      margin-top: 50px;
+      float: right;
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      background: var(--box-bg);
+    }
+    button {
+      margin-left: 22%;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: var(--btn-bg);
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: var(--btn-hover);
+    }
+    .theme-toggle {
+      padding: 6px 12px;
+      background: var(--btn-bg);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice-box" id="invoiceBox">
+    <div class="header">
+      <h2>INVOICE</h2>
+      <button class="theme-toggle" onclick="toggleTheme()">🌙 </button>
+    </div>
+    <p id="invoiceNo"></p>
+
+    <p><strong>Bill To:</strong> <span id="customerName"></span><br>
+    <span id="address"></span><br>
+    <span id="email"></span></p>
+
+    <p><strong>Date:</strong> <span id="date"></span></p>
+
+    <table class="items" id="itemsTable">
+      <tr>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Total</th>
+      </tr>
+    </table>
+
+    <div class="summary">
+      <p><strong>Subtotal:</strong> &#8377;<span id="subtotal"></span></p>
+      <p><strong>Tax (10%):</strong> &#8377;<span id="tax"></span></p>
+      <p><strong>Total:</strong> &#8377;<span id="grandTotal"></span></p>
+    </div>
+  </div>
+
+  <button onclick="downloadPDF()">⬇️ Download Invoice</button>
+
+  <!-- html2pdf.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    const data = JSON.parse(localStorage.getItem('invoiceData'));
+
+    if (data) {
+      document.getElementById('invoiceNo').innerText = "Invoice #" + data.invoiceNo;
+      document.getElementById('customerName').innerText = data.name;
+      document.getElementById('address').innerText = data.address;
+      document.getElementById('email').innerText = data.email;
+      document.getElementById('date').innerText = data.date;
+
+      let subtotal = 0;
+      data.items.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.itemName}</td>
+          <td>${item.qty}</td>
+          <td>&#8377;${item.price.toFixed(2)}</td>
+          <td>&#8377;${item.total.toFixed(2)}</td>
+        `;
+        document.getElementById('itemsTable').appendChild(row);
+        subtotal += item.total;
+      });
+
+      const tax = subtotal * 0.1;
+      const grandTotal = subtotal + tax;
+
+      document.getElementById('subtotal').innerText = subtotal.toFixed(2);
+      document.getElementById('tax').innerText = tax.toFixed(2);
+      document.getElementById('grandTotal').innerText = grandTotal.toFixed(2);
+    }
+
+    // 🌙 Dark Theme Toggle
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+    }
+
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+    }
+
+    // 📥 Download PDF Function
+    function downloadPDF() {
+      const element = document.getElementById("invoiceBox");
+      const opt = {
+        margin:       0.5,
+        filename:     `${data.invoiceNo}_invoice.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+  </script>
+</body>
+</html>

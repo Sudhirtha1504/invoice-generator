@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Invoice</title>
+  <style>
+    /* CSS Variables for Light & Dark themes */
+    :root {
+      --bg-color: #9d9fa1;
+      --text-color: #000;
+      --box-bg: #fff;
+      --input-bg: #fff;
+      --border-color: #9fe7e7;
+      --btn-bg: #007bff;
+      --btn-hover: #0056b3;
+    }
+    body.dark {
+      --bg-color: #121212;
+      --text-color: #f8f9fa;
+      --box-bg: #1e1e1e;
+      --input-bg: #2a2a2a;
+      --border-color: #444;
+      --btn-bg: #28a745;
+      --btn-hover: #1c7c31;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: var(--bg-color);
+      color: var(--text-color);
+      transition: 0.3s;
+    }
+    .form-box {
+      max-width: 800px;
+      margin: auto;
+      background: var(--box-bg);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+    h2 { text-align: center; }
+    label { font-weight: bold; display: block; margin-top: 15px; }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--input-bg);
+      color: var(--text-color);
+      transition: 0.3s;
+    }
+    .items-container { margin-top: 20px; }
+    .item-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .item-row input { flex: 1; }
+    button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      background: var(--btn-bg);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: var(--btn-hover); }
+    .theme-toggle {
+      float: right;
+      margin-bottom: 15px;
+      padding: 8px 14px;
+      background: var(--btn-bg);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-box">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 </button>
+    <h2>Invoice Form</h2>
+    <form id="invoiceForm">
+      <!-- User Info -->
+      <label>Customer Name</label>
+      <input type="text" id="customerName" required>
+
+      <label>Address</label>
+      <textarea id="address" required></textarea>
+
+      <label>Email</label>
+      <input type="email" id="email" required>
+
+      <!-- Invoice Info -->
+      <label>Invoice Number</label>
+      <input type="text" id="invoiceNo" required>
+
+      <label>Date</label>
+      <input type="date" id="date" required>
+
+      <!-- Item Section -->
+      <div class="items-container" id="itemsContainer">
+        <h3>Items</h3>
+        <div class="item-row">
+          <input type="text" placeholder="Item Name" class="itemName" required>
+          <input type="number" placeholder="Qty" class="itemQty" required>
+          <input type="number" placeholder="Price" class="itemPrice" required>
+        </div>
+      </div>
+      <button type="button" onclick="addItem()">+ Add Another Item</button>
+      <button type="submit">Generate Invoice</button>
+    </form>
+  </div>
+
+  <script>
+    function addItem() {
+      const container = document.getElementById('itemsContainer');
+      const row = document.createElement('div');
+      row.classList.add('item-row');
+      row.innerHTML = `
+        <input type="text" placeholder="Item Name" class="itemName" required>
+        <input type="number" placeholder="Qty" class="itemQty" required>
+        <input type="number" placeholder="Price" class="itemPrice" required>
+      `;
+      container.appendChild(row);
+    }
+
+    document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('customerName').value;
+      const address = document.getElementById('address').value;
+      const email = document.getElementById('email').value;
+      const invoiceNo = document.getElementById('invoiceNo').value;
+      const date = document.getElementById('date').value;
+
+      const items = [];
+      document.querySelectorAll('.item-row').forEach(row => {
+        const itemName = row.querySelector('.itemName').value;
+        const qty = parseInt(row.querySelector('.itemQty').value);
+        const price = parseFloat(row.querySelector('.itemPrice').value);
+        items.push({ itemName, qty, price, total: qty * price });
+      });
+
+      localStorage.setItem('invoiceData', JSON.stringify({ name, address, email, invoiceNo, date, items }));
+      window.location.href = "invoice.html";
+    });
+
+    // Dark Theme Toggle
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+    }
+
+    // Load Theme Preference
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+    }
+  </script>
+</body>
+</html>
